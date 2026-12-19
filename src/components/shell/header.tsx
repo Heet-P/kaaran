@@ -24,7 +24,8 @@ export function Logo({ className }: { className?: string }) {
 
 const NAV = [
   { href: "/case", label: "Investigation" },
-  { href: "/sources", label: "Data sources" },
+  { href: "/lab", label: "Wafer lab" },
+  { href: "/sources", label: "Data" },
   { href: "/benchmark", label: "Benchmark" },
 ];
 
@@ -48,11 +49,11 @@ export function Header() {
       <div className="sm:order-last">
         <ThemeToggle />
       </div>
-      <nav className="-mx-2 flex w-full items-center gap-1 sm:mx-0 sm:ml-auto sm:w-auto sm:gap-4">
+      <nav className="-mx-1.5 flex w-full items-center justify-between sm:justify-start gap-0 sm:mx-0 sm:ml-auto sm:w-auto sm:gap-4">
         {NAV.map((n) => {
           const on = path.startsWith(n.href);
           return (
-            <Link key={n.href} href={n.href} className={cn("rounded px-2 py-2 font-hand text-[15px] sm:text-[16px]", on ? "text-ink" : "text-soft hover:text-ink")}>
+            <Link key={n.href} href={n.href} className={cn("whitespace-nowrap rounded px-1.5 py-2 font-hand text-[15px] sm:px-2 sm:text-[16px]", on ? "text-ink" : "text-soft hover:text-ink")}>
               {on ? (
                 <Mark type="underline" strokeWidth={2.5} padding={1}>
                   {n.label}

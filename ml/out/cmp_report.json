@@ -1,0 +1,17 @@
+{
+ "source": "PHM Society 2016 Data Challenge (CMP)",
+ "wafers": 2002,
+ "split": "by wafer ID, 60% train / 20% calibration / 20% test, averaged over 10 random splits",
+ "test_mae": 3.58,
+ "baseline_mae_median": 18.94,
+ "coverage_90": 0.898,
+ "coverage_range": [
+  0.868,
+  0.938
+ ],
+ "median_width": 12.85,
+ "abstain_rate": 0.156,
+ "mae_when_answering": 3.16,
+ "q": 1.4883,
+ "max_width": 18.852
+}

@@ -1,0 +1,42 @@
+device cuda · train 47722 · val 5298 · test 9357
+loaded in 0s
+params 267753
+epoch 1/24 loss 0.952 val macro-F1 0.6909 (9s)
+epoch 2/24 loss 0.659 val macro-F1 0.7692 (9s)
+epoch 3/24 loss 0.617 val macro-F1 0.8000 (9s)
+epoch 4/24 loss 0.509 val macro-F1 0.7227 (9s)
+epoch 5/24 loss 0.470 val macro-F1 0.8707 (9s)
+epoch 6/24 loss 0.524 val macro-F1 0.8877 (9s)
+epoch 7/24 loss 0.471 val macro-F1 0.8820 (9s)
+epoch 8/24 loss 0.495 val macro-F1 0.8809 (9s)
+epoch 9/24 loss 0.390 val macro-F1 0.7652 (10s)
+epoch 10/24 loss 0.446 val macro-F1 0.8793 (9s)
+epoch 11/24 loss 0.498 val macro-F1 0.8343 (9s)
+epoch 12/24 loss 0.397 val macro-F1 0.8928 (10s)
+epoch 13/24 loss 0.369 val macro-F1 0.8866 (10s)
+epoch 14/24 loss 0.412 val macro-F1 0.8993 (9s)
+epoch 15/24 loss 0.388 val macro-F1 0.8994 (9s)
+epoch 16/24 loss 0.391 val macro-F1 0.9116 (9s)
+epoch 17/24 loss 0.397 val macro-F1 0.9178 (9s)
+epoch 18/24 loss 0.341 val macro-F1 0.9120 (9s)
+epoch 19/24 loss 0.343 val macro-F1 0.9180 (9s)
+epoch 20/24 loss 0.350 val macro-F1 0.9176 (9s)
+epoch 21/24 loss 0.362 val macro-F1 0.9193 (9s)
+epoch 22/24 loss 0.349 val macro-F1 0.9211 (10s)
+epoch 23/24 loss 0.327 val macro-F1 0.9197 (9s)
+epoch 24/24 loss 0.337 val macro-F1 0.9223 (9s)
+{
+ "macro_f1": 0.9204,
+ "accuracy": 0.9614,
+ "per_class_f1": {
+  "Center": 0.9606,
+  "Donut": 0.8914,
+  "Edge-Loc": 0.8982,
+  "Edge-Ring": 0.9845,
+  "Local": 0.8406,
+  "Random": 0.9091,
+  "Scratch": 0.8387,
+  "Near-full": 0.9778,
+  "None": 0.9828
+ }
+}

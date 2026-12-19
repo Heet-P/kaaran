@@ -5,14 +5,13 @@ import { ReactFlow, Handle, Position, Controls, type Node, type Edge, type NodeP
 import "@xyflow/react/dist/base.css";
 import rough from "roughjs";
 import { RoughBox, Mark, hashSeed } from "@/components/sketch/rough";
-import type { FactorStat, Investigation } from "@/lib/kaaran/engine";
-import type { CmmsEvent, Stage } from "@/lib/kaaran/types";
-import { DEFECT_LABEL } from "@/lib/kaaran/types";
-import { pct, prettyDay, demo } from "@/lib/kaaran/demo";
+import type { FactorStat, Investigation } from "@/lib/fab/engine";
+import type { CmmsEvent, Stage } from "@/lib/fab/types";
+import { pct, prettyDay, demo } from "@/lib/fab/demo";
 import { cn } from "@/lib/utils";
 
 export type Status = "cause" | "thread" | "explained" | "suspect" | "clean";
-const STAGES: Stage[] = ["Raw material", "Heat treatment", "Machining", "People & time"];
+const STAGES: Stage[] = ["Lithography", "Etch", "CMP", "Handling & people"];
 const ORDER: Record<Status, number> = { thread: 0, cause: 1, explained: 2, suspect: 3, clean: 4 };
 
 type FactorData = { stat: FactorStat; status: Status; note?: string; focus: boolean; selected: boolean };
@@ -71,7 +70,7 @@ const FactorNode = memo(function FactorNode({ data }: NodeProps<Node<FactorData>
           ) : (
             <span className={cn(stat.lift > 1.5 && "text-ink font-semibold")}>{stat.lift.toFixed(1)}×</span>
           )}
-          <span>· {stat.batches} batches · {pct(stat.rate)}</span>
+          <span>· {stat.batches} lots · {pct(stat.rate)}</span>
         </div>
         {note && <div className="mt-1 font-note text-[14px] leading-tight text-magt">{note}</div>}
       </RoughBox>
@@ -138,9 +137,9 @@ export function EvidenceBoard({ inv, focus, selected, onSelect }: { inv: Investi
       const st = status.get(f.candidate.id) ?? "clean";
       const a = f.candidate.attr;
       const hasEvent = !!eventFor(f, events);
-      const always = a === "supplier" || a === "furnace" || a === "shift";
-      // Lots and operators only earn a note when they are part of a cause or were explicitly cleared.
-      if ((a === "lot" || a === "operator") && st !== "cause" && st !== "thread" && st !== "explained") continue;
+      const always = a === "scanner" || a === "cmp" || a === "etch_tool" || a === "shift";
+      // Consumable lots, chambers and operators only earn a note when they are part of a cause or were explicitly cleared.
+      if ((a === "pad" || a === "slurry" || a === "operator" || a === "etch") && st !== "cause" && st !== "thread" && st !== "explained" && !(a === "etch" && hasEvent)) continue;
       if (st === "clean" && !always && !hasEvent) continue;
       const list = byStage.get(f.candidate.stage) ?? [];
       list.push(f);
@@ -176,7 +175,7 @@ export function EvidenceBoard({ inv, focus, selected, onSelect }: { inv: Investi
       id: "case",
       type: "case",
       position: { x: STAGES.length * COLW + 40, y: caseY },
-      data: { title: DEFECT_LABEL[inv.defect], rate: pct(inv.rate), extra: `${inv.defects.toLocaleString("en-IN")} defective` } satisfies CaseData,
+      data: { title: inv.defect, rate: `${pct(inv.rate)} of wafers`, extra: `${inv.defects.toLocaleString("en-IN")} wafers` } satisfies CaseData,
       draggable: false,
     });
     const ids = new Set(nodes.map((n) => n.id));

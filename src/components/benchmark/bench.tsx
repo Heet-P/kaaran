@@ -4,16 +4,17 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, FlaskConical, X } from "lucide-react";
 import { motion } from "motion/react";
 import { RoughBox, RoughBar, Mark } from "@/components/sketch/rough";
-import { evalScenario, type CaseScore } from "@/lib/kaaran/eval";
+import { evalScenario, type CaseScore } from "@/lib/fab/eval";
+import { pool } from "@/lib/fab/demo";
+import { ModelReport } from "./models";
 import { cn } from "@/lib/utils";
 
 const N = 40;
 const KIND: Record<string, string> = {
-  furnace_drift: "Furnace running cold",
-  quench_hot: "Quench oil too hot",
-  sulfur_lot: "High-sulfur steel lot",
-  tool_drift: "Torque tool drift",
-  spindle_wear: "Machine spindle wear",
+  etch_wear: "Etch kit past its PM → Edge-Ring",
+  cmp_pad: "Bad CMP pad lot → Center",
+  slurry_lot: "Slurry lot with particles → Scratch",
+  scanner_focus: "Scanner focus drift → Local",
 };
 
 export function Bench() {
@@ -30,7 +31,7 @@ export function Bench() {
     let i = 0;
     const tick = () => {
       if (stop.current) return;
-      const s = evalScenario(start + i + 1);
+      const s = evalScenario(pool, start + i + 1);
       setScores((xs) => [...xs, s]);
       i++;
       if (i < N) setTimeout(tick, 16);
@@ -52,6 +53,17 @@ export function Bench() {
   const fa = scores.reduce((a, s) => a + s.falseAlarms, 0);
   const delays = scores.flatMap((s) => s.delays);
   const delay = delays.length ? delays.reduce((a, b) => a + b, 0) / delays.length : null;
+  const bands = [
+    [0.1, 0.25],
+    [0.25, 0.5],
+    [0.5, 0.75],
+    [0.75, 1.01],
+  ].map(([lo, hi]) => {
+    const xs = scores.filter((s) => s.severity >= lo && s.severity < hi);
+    const n = xs.reduce((a, s) => a + s.causes, 0);
+    const d = xs.flatMap((s) => s.delays);
+    return { label: `${Math.round(lo * 100)}–${Math.round(Math.min(hi, 1) * 100)}% strength`, n, ok: xs.reduce((a, s) => a + s.top1, 0), delay: d.length ? d.reduce((a, b) => a + b, 0) / d.length : null };
+  });
   const kinds = Object.keys(KIND).map((k) => {
     const xs = scores.flatMap((s) => s.kinds).filter((x) => x.kind === k);
     return { k, n: xs.length, ok: xs.filter((x) => x.ok).length };
@@ -66,7 +78,7 @@ export function Bench() {
             We hid the causes. <Mark type="highlight" color="wash" strokeWidth={1} delay={300}>Can Kaaran find them?</Mark>
           </h1>
           <p className="mt-3 max-w-[62ch] text-[16.5px] text-soft">
-            Each test plant is six weeks of production: 252 batches across ERP, furnace SCADA, MES and LIMS, each with its own ID format. We plant zero, one or two real causes at random days, sometimes put the night shift on the faulty furnace to make people look guilty, and scatter harmless maintenance events as decoys. Kaaran never sees the answer key.
+            Each test fab is six weeks of production: 252 lots, 6,300 real WM-811K wafer maps, joined across MES, FDC, wafer sort and the maintenance log. We plant zero, one or two tool faults on random days, sometimes put the night shift on the faulty tool to make people look guilty, and scatter harmless work orders as decoys. Kaaran only sees the classifier&apos;s calls on the wafers, never the answer key.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3 lg:justify-end">
@@ -80,7 +92,7 @@ export function Bench() {
             className="press inline-flex min-h-12 items-center gap-2 px-5 font-hand text-[16px] text-paper disabled:opacity-60"
             onClick={() => run(Math.floor(Math.random() * 90000) + 2000)}
           >
-            <FlaskConical className="size-4" /> {running ? `Testing plant ${scores.length + 1} of ${N}…` : `Test ${N} brand-new plants`}
+            <FlaskConical className="size-4" /> {running ? `Testing fab ${scores.length + 1} of ${N}…` : `Test ${N} brand-new fabs`}
           </RoughBox>
           <span className="font-mono text-xs text-soft">seeds {offset + 1}–{offset + N}</span>
         </div>
@@ -88,10 +100,10 @@ export function Bench() {
 
       <section className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[
-          { k: "Right cause ranked first", v: causes ? `${Math.round((top1 / causes) * 100)}%` : "–", s: `${top1} of ${causes} planted causes`, hl: true },
-          { k: "False alarms", v: `${fa}`, s: `in ${clean} checks with nothing planted` },
+          { k: "Right cause ranked first", v: causes ? `${Math.round((top1 / causes) * 100)}%` : "–", s: `${top1} of ${causes} planted faults`, hl: true },
+          { k: "False alarms", v: `${fa}`, s: `"Likely cause" called in ${clean} checks with nothing planted` },
           { k: "Days from onset to flag", v: delay != null ? delay.toFixed(1) : "–", s: "average, replaying each day live" },
-          { k: "Plants tested", v: `${scores.length}`, s: `of ${N} in this run` },
+          { k: "Fabs tested", v: `${scores.length}`, s: `of ${N} in this run` },
         ].map((x) => (
           <RoughBox key={x.k} seed={`b-${x.k}`} fill="sheet" className="px-4 py-3">
             <div className="text-[13px] text-soft">{x.k}</div>
@@ -103,8 +115,8 @@ export function Bench() {
 
       <section className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <RoughBox seed="plants" fill="sheet" className="p-5">
-          <h2 className="text-[22px]">Every plant in this run</h2>
-          <p className="text-[14px] text-soft">One square per plant. A tick means every planted cause was ranked first with no false alarm; misses are circled in magenta.</p>
+          <h2 className="text-[22px]">Every fab in this run</h2>
+          <p className="text-[14px] text-soft">One square per fab. A tick means every planted fault was ranked first with no false alarm; misses are marked in magenta.</p>
           <div className="mt-4 grid grid-cols-8 gap-2 sm:grid-cols-10">
             {Array.from({ length: N }, (_, i) => {
               const s = scores[i];
@@ -120,16 +132,23 @@ export function Bench() {
           </div>
         </RoughBox>
         <RoughBox seed="kinds" fill="sheet" className="p-5">
-          <h2 className="text-[22px]">By kind of cause</h2>
-          <p className="mb-3 text-[14px] text-soft">Share ranked first, out of how many were planted.</p>
+          <h2 className="text-[22px]">By how strong the fault is</h2>
+          <p className="mb-3 text-[14px] text-soft">Each fab&apos;s faults are planted at 10% to 100% of the demo fab&apos;s strength. Share ranked first, and days from onset to the flag.</p>
+          {bands.map((x) => (
+            <RoughBar key={x.label} seed={`band-${x.label}`} value={x.n ? x.ok / x.n : 0} max={1} highlight={false} label={x.label} detail={x.n ? `${x.ok}/${x.n}${x.delay != null ? ` · ${x.delay.toFixed(1)} d` : ""}` : "–"} />
+          ))}
+          <p className="mt-3 text-[13px] text-soft">Below a quarter strength the extra defects are hard to tell from background, and most misses there are Kaaran saying &ldquo;undetermined&rdquo; rather than naming the wrong tool. Stronger faults are found, and found sooner.</p>
+          <h3 className="mt-5 text-[18px]">By kind of fault</h3>
           {kinds.map((x) => (
             <RoughBar key={x.k} seed={`k-${x.k}`} value={x.n ? x.ok / x.n : 0} max={1} highlight={false} label={KIND[x.k]} detail={x.n ? `${x.ok}/${x.n}` : "–"} />
           ))}
           <p className="mt-4 text-[13px] text-soft">
-            Honest limits: these plants are synthetic and generated by our own simulator. Real plants are messier; the next step is a pilot on one line&apos;s historical records.
+            Honest limits: the wafer maps are real, but the tool routing and faults come from our own simulator. Real fabs are messier; the next step is a pilot on one line&apos;s historical MES and sort records.
           </p>
         </RoughBox>
       </section>
+
+      <ModelReport />
     </div>
   );
 }

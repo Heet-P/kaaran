@@ -1,6 +1,6 @@
 // POST multipart {file} → { text, language }: a spoken question in any Indian language, in English.
 // POST json {text, lang} → { audio }: the answer read aloud (base64 WAV).
-import { hearInEnglish, speak } from "@/lib/kaaran/sarvam";
+import { hearInEnglish, speak } from "@/lib/sarvam";
 
 export const maxDuration = 60;
 

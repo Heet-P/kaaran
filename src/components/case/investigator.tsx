@@ -6,8 +6,9 @@ import { ArrowUp, Loader2, Mic, Square, Volume2 } from "lucide-react";
 import { toast } from "sonner";
 import { RoughBox, Mark } from "@/components/sketch/rough";
 import { SourceChip } from "./records";
-import { demo } from "@/lib/kaaran/demo";
-import { DEFECT_LABEL, type DefectType, type SourceRef } from "@/lib/kaaran/types";
+import { demo } from "@/lib/fab/demo";
+import { RF_LIMIT } from "@/lib/fab/engine";
+import type { Pattern as DefectType, SourceRef } from "@/lib/fab/types";
 import { cn } from "@/lib/utils";
 
 const LANGS = [
@@ -18,7 +19,7 @@ const LANGS = [
   { code: "mr-IN", label: "मराठी" },
 ];
 
-const sampleBatch = demo.joined.batches.find((b) => b.carb_avg != null && b.carb_avg < 920)?.batch ?? "B-0160";
+const sampleLot = demo.joined.lots.filter((b) => (b.rf_hours ?? 0) > RF_LIMIT).sort((a, b) => b.defects["Edge-Ring"] - a.defects["Edge-Ring"])[0]?.lot ?? demo.joined.lots[0].lot;
 
 type Step = { tool: string; args: Record<string, unknown>; title?: string; refs?: SourceRef[]; done: boolean };
 type Answer = { text: string; translated: string | null; lang: string | null; engine: string; refs: SourceRef[] };
@@ -46,9 +47,9 @@ export function Investigator({ defect, onFocus }: { defect: DefectType; onFocus:
   const audio = useRef<HTMLAudioElement | null>(null);
 
   const suggestions = [
-    `Why are we seeing so much ${DEFECT_LABEL[defect].toLowerCase()}?`,
+    `Why are wafers coming out ${defect}?`,
     "Is the night shift to blame?",
-    `Trace batch ${sampleBatch} back to its steel and furnace`,
+    `Trace lot ${sampleLot} through every tool`,
     "What would catching it earlier have saved?",
   ];
 

@@ -3,9 +3,8 @@
 import { Activity, CalendarClock, FlaskConical, Link2, Lightbulb, SearchX, TrendingUp, Wrench } from "lucide-react";
 import { RoughBox, Mark } from "@/components/sketch/rough";
 import { SourceChip } from "./records";
-import { whatIf, type Evidence, type Finding, type Investigation } from "@/lib/kaaran/engine";
-import { DEFECT_LABEL } from "@/lib/kaaran/types";
-import { inr, pct } from "@/lib/kaaran/demo";
+import { whatIf, type Evidence, type Finding, type Investigation } from "@/lib/fab/engine";
+import { lakh, pct } from "@/lib/fab/demo";
 import { cn } from "@/lib/utils";
 
 const ICON: Record<Evidence["kind"], typeof Activity> = {
@@ -18,13 +17,11 @@ const ICON: Record<Evidence["kind"], typeof Activity> = {
   corroborates: Link2,
 };
 
-export const lakh = (r: number) => (r >= 100000 ? `₹${(r / 100000).toFixed(1)} lakh` : inr(r));
-
 function Confidence({ f }: { f: Finding }) {
   const rows: [string, number][] = [
     ["Statistical signal", f.parts.significance],
-    ["Share of defects explained", f.parts.coverage],
-    ["Fits the metallurgy", f.parts.mechanism],
+    ["Share of affected wafers explained", f.parts.coverage],
+    ["Fits the process physics", f.parts.mechanism],
     ["Timing lines up", f.parts.timing],
     ["More of it, more defects", f.parts.dose],
   ];
@@ -43,7 +40,7 @@ function Confidence({ f }: { f: Finding }) {
             <span className="text-right font-mono text-[11.5px] tabular-nums">{Math.round(v * 100)}</span>
           </div>
         ))}
-        <p className="mt-1 text-[12.5px] text-soft">Weights 30 / 20 / 20 / 20 / 10. A flag is a lead to verify on the shop floor, not a verdict.</p>
+        <p className="mt-1 text-[12.5px] text-soft">Weights 30 / 20 / 20 / 20 / 10. A flag is a lead to verify on the fab floor, not a verdict.</p>
       </div>
     </details>
   );
@@ -95,14 +92,14 @@ export function FindingCard({ f, onFocus, active }: { f: Finding; onFocus: (ids:
                 <Mark type="strike-through" color="soft" strokeWidth={1.5}>{x.candidate.label}</Mark> <span className="font-mono text-[12px] text-soft">{x.lift.toFixed(1)}×</span>
               </span>
             ))}
-            <span className="text-soft">. They only share batches with this cause; set those aside and they are normal.{f.explainedAway.some((x) => x.people) ? " No person or shift is blamed." : ""}</span>
+            <span className="text-soft">. They only share lots with this cause; set those aside and they are normal.{f.explainedAway.some((x) => x.people) ? " No person or shift is blamed." : ""}</span>
           </p>
         </div>
       )}
       <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-dashed border-rule pt-3">
         <span className="font-note text-[15px] text-magt">if this had never happened →</span>
         <span className="text-[14.5px]">
-          <b className="font-hand text-[18px]">{w.avoided.toLocaleString("en-IN")}</b> fewer defective gears, about <b className="font-hand text-[18px]">{lakh(w.rupees)}</b>
+          <b className="font-hand text-[18px]">{w.avoided.toLocaleString("en-IN")}</b> fewer wafers with this pattern, about <b className="font-hand text-[18px]">{lakh(w.rupees)}</b>
         </span>
       </div>
       <Confidence f={f} />
@@ -116,7 +113,7 @@ export function Findings({ inv, onFocus, focus }: { inv: Investigation; onFocus:
       <RoughBox seed="undetermined" fill="sheet" className="p-5">
         <h3 className="text-[21px]">Undetermined</h3>
         <p className="mt-2 text-[15px] text-soft">
-          {DEFECT_LABEL[inv.defect]} run at {pct(inv.rate)} with no factor standing out after correcting for {inv.initial.length} comparisons. Kaaran won&apos;t name a cause it can&apos;t support. The strongest weak signal was{" "}
+          {inv.defect} shows on {pct(inv.rate)} of wafers with no factor standing out after correcting for {inv.initial.length} comparisons. Kaaran won&apos;t name a cause it can&apos;t support. The strongest weak signal was{" "}
           <b className="text-ink">{inv.initial[0]?.candidate.label}</b> at {inv.initial[0]?.lift.toFixed(1)}×, which is within normal variation.
         </p>
       </RoughBox>

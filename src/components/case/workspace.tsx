@@ -3,23 +3,29 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Pause, Play, RotateCcw } from "lucide-react";
 import { EvidenceBoard } from "./board";
-import { Findings, lakh } from "./findings";
+import { Findings } from "./findings";
 import { RecordsProvider } from "./records";
+import { LotStrip } from "./lots";
 import { Investigator } from "./investigator";
 import { RoughBox, Mark } from "@/components/sketch/rough";
 import { TrendChart } from "@/components/sketch/trend";
 import { Slider } from "@/components/ui/slider";
-import { investigate, earlyWarning, whatIf } from "@/lib/kaaran/engine";
-import { DEFECT_LABEL, DEFECT_TYPES, type DefectType } from "@/lib/kaaran/types";
-import { dailyRate, demo, pct, prettyDay } from "@/lib/kaaran/demo";
+import { WaferMap } from "@/components/wafer/wafer-map";
+import { investigate, earlyWarning, whatIf, COST_PER_WAFER } from "@/lib/fab/engine";
+import { PATTERNS, type Pattern } from "@/lib/fab/types";
+import { dailyRate, demo, lakh, pct, pool, prettyDay } from "@/lib/fab/demo";
 import { cn } from "@/lib/utils";
 
-const batches = demo.joined.batches;
+const batches = demo.joined.lots;
+type DefectType = Pattern;
+const DEFECT_TYPES = PATTERNS;
+/** A clear example wafer of each pattern, for the tabs. */
+const EXAMPLE = Object.fromEntries(PATTERNS.map((p) => [p, pool.filter((w) => w.cls === p).sort((a, b) => b.conf - a.conf)[0]?.index])) as Record<Pattern, number | undefined>;
 const events = demo.scenario.exports.cmms;
 const LAST = demo.days - 1;
 
 export function Workspace() {
-  const [defect, setDefect] = useState<DefectType>("low_hardness");
+  const [defect, setDefect] = useState<DefectType>("Edge-Ring");
   const [selected, setSelected] = useState<string | null>(null);
   const [focus, setFocus] = useState<string[]>([]);
   const [day, setDay] = useState<number>(LAST);
@@ -45,7 +51,7 @@ export function Workspace() {
   const group = useMemo(() => {
     if (!top) return undefined;
     const keys = new Set(top.factor.keys);
-    const equip = top.thread.find((t) => ["furnace", "machine", "torque_tool", "supplier"].includes(t.candidate.attr));
+    const equip = top.thread.find((t) => ["etch", "cmp", "scanner", "etch_tool"].includes(t.candidate.attr));
     const k2 = new Set(equip?.keys ?? []);
     return dailyRate(batches.filter((b) => keys.has(b.key) || k2.has(b.key)), defect, demo.days);
   }, [top, defect]);
@@ -75,16 +81,16 @@ export function Workspace() {
         {/* case header */}
         <section className="flex flex-wrap items-end justify-between gap-4 pt-2">
           <div className="min-w-0">
-            <p className="font-note text-[16px] text-magt">case file · GR-42T helical gears · {prettyDay(0)} to {prettyDay(LAST)} · 4 systems joined</p>
+            <p className="font-note text-[16px] text-magt">case file · fab line 2 · {batches.length} lots, {(batches.length * 25).toLocaleString("en-IN")} real wafer maps · {prettyDay(0)} to {prettyDay(LAST)} · 4 systems joined</p>
             <h1 className="mt-1 text-[clamp(28px,3.6vw,44px)]">
-              Why are gears failing{" "}
-              <Mark type="underline" strokeWidth={3} delay={200}>
-                {DEFECT_LABEL[defect].toLowerCase()}
+              Why are wafers coming out{" "}
+              <Mark key={defect} type="underline" strokeWidth={3} delay={200}>
+                {defect}
               </Mark>
               ?
             </h1>
           </div>
-          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Defect type">
+          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Wafer pattern">
             {DEFECT_TYPES.map((d) => {
               const on = d === defect;
               const c = counts[d];
@@ -98,17 +104,23 @@ export function Workspace() {
                   seed={`tab-${d}`}
                   fill={on ? "ink" : "sheet"}
                   stroke="ink"
-                  className={cn("press min-h-11 px-3.5 py-1.5 text-left", on && "text-paper")}
+                  className={cn("press flex min-h-11 items-center gap-2.5 py-1.5 pl-2 pr-3.5 text-left", on && "text-paper", !c.findings.length && !on && "opacity-75")}
                   onClick={() => {
                     setDefect(d);
                     setSelected(null);
                     setFocus([]);
                   }}
                 >
-                  <div className="font-hand text-[15px] font-semibold leading-tight">{DEFECT_LABEL[d]}</div>
-                  <div className={cn("font-mono text-[11.5px] tabular-nums", on ? "text-paper/75" : "text-soft")}>
-                    {pct(c.rate)} · {c.findings.length ? `${c.findings.length} cause${c.findings.length > 1 ? "s" : ""}` : "no clear cause"}
-                  </div>
+                  {EXAMPLE[d] != null && <WaferMap index={EXAMPLE[d]} className="w-8 shrink-0" label={`example ${d} wafer`} />}
+                  <span>
+                    <span className="block font-hand text-[15px] font-semibold leading-tight">{d}</span>
+                    <span className={cn("block font-mono text-[11.5px] tabular-nums", on ? "text-paper/75" : "text-soft")}>
+                      {pct(c.rate)} · {(() => {
+                        const n = c.findings.filter((f) => f.verdict !== "Weak lead").length;
+                        return n ? `${n} cause${n > 1 ? "s" : ""}` : c.findings.length ? "weak lead only" : "no clear cause";
+                      })()}
+                    </span>
+                  </span>
                 </RoughBox>
               );
             })}
@@ -118,9 +130,9 @@ export function Workspace() {
         {/* key figures */}
         <section className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[
-            { k: "Defect rate", v: pct(inv.rate), s: `${inv.defects.toLocaleString("en-IN")} of ${inv.units.toLocaleString("en-IN")} gears` },
-            { k: "Explained by causes found", v: extra.toLocaleString("en-IN"), s: "extra defective gears" },
-            { k: "Cost of those defects", v: lakh(extra * 1850), s: "at ₹1,850 scrap + rework per gear" },
+            { k: `Wafers showing ${defect}`, v: pct(inv.rate), s: `${inv.defects.toLocaleString("en-IN")} of ${inv.units.toLocaleString("en-IN")} wafers` },
+            { k: "Explained by causes found", v: extra.toLocaleString("en-IN"), s: "extra patterned wafers" },
+            { k: "Cost of those wafers", v: lakh(extra * COST_PER_WAFER), s: `at ${lakh(COST_PER_WAFER)} per wafer lost (assumption)` },
             { k: "Verdict", v: inv.findings[0]?.verdict ?? "Undetermined", s: inv.findings[0] ? `${Math.round(inv.findings[0].confidence * 100)}% confidence` : "no factor stands out", hl: true },
           ].map((x) => (
             <RoughBox key={x.k} seed={`kpi-${x.k}`} fill="sheet" className="px-4 py-3">
@@ -137,6 +149,8 @@ export function Workspace() {
             <EvidenceBoard inv={inv} focus={focus} selected={selected} onSelect={(id) => setSelected(id)} />
           </RoughBox>
         </section>
+
+        {top && <LotStrip finding={top} pattern={defect} />}
 
         <section className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
           {/* left: replay */}
@@ -184,8 +198,8 @@ export function Workspace() {
                       ? <>Kaaran already points at <b>{inv.findings[0].factor.candidate.label}</b> ({inv.findings[0].verdict.toLowerCase()}, {Math.round(inv.findings[0].confidence * 100)}%).</>
                       : <>Nothing stands out yet. Kaaran stays quiet rather than guess.</>
                     : ew && top && saved != null
-                      ? <>Watching live, Kaaran would have flagged <b>{top.factor.candidate.label.toLowerCase()}</b> on <b className="text-magt">{prettyDay(ew.day)}</b>{top.onset ? `, ${ew.day - top.onset.day} day${ew.day - top.onset.day === 1 ? "" : "s"} after it began` : ""}. That would have saved about <b>{saved.toLocaleString("en-IN")}</b> defective gears ({lakh(saved * 1850)}).</>
-                      : <>No cause to replay for this defect type.</>}
+                      ? <>Watching live, Kaaran would have flagged <b>{top.factor.candidate.label.toLowerCase()}</b> on <b className="text-magt">{prettyDay(ew.day)}</b>{top.onset ? `, ${ew.day - top.onset.day} day${ew.day - top.onset.day === 1 ? "" : "s"} after it began` : ""}. That would have saved about <b>{saved.toLocaleString("en-IN")}</b> wafers ({lakh(saved * COST_PER_WAFER)}).</>
+                      : <>No cause to replay for this pattern.</>}
                 </p>
               </div>
             </RoughBox>
