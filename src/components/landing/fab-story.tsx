@@ -85,8 +85,8 @@ export function FabStory() {
         scene.onHover = setHover;
         scene.onPick = (w) => { setPicked(w); if (w) classifyWafer(w); else setCall(null); };
         scene.setLabels(
-          LABELS.map((l) => ({ el: labelRefs.current[l.key]!, at: [...(({ litho: [-8.6, 3.55, -2.3], etch: [-1.6, 3.4, -2.4], cmp: [3, 2.4, -2.5], probe: [8.5, 3.05, 0] } as const)[l.key])] as [number, number, number] }))
-            .concat([{ el: labelRefs.current.hint!, at: [11.4, 1.0, 1.4] }]),
+          LABELS.map((l) => ({ el: labelRefs.current[l.key]!, at: [...(({ litho: [-8.6, 3.55, -2.3], etch: [-1.6, 3.4, -2.4], cmp: [3, 3.1, -2.5], probe: [8.5, 3.6, 0] } as const)[l.key])] as [number, number, number] }))
+            .concat([{ el: labelRefs.current.hint!, at: [10.4, 1.0, 1.7] }]),
         );
         const fit = () => { const r = stage.current!.getBoundingClientRect(); scene!.resize(r.width, r.height); };
         fit();
@@ -169,7 +169,7 @@ export function FabStory() {
             <div
               key={l.key}
               ref={(el) => { labelRefs.current[l.key] = el; }}
-              className="pointer-events-none absolute left-0 top-0 whitespace-nowrap text-center transition-opacity duration-300"
+              className="pointer-events-none absolute left-0 top-0 whitespace-nowrap rounded-sm bg-paper/85 px-1.5 text-center transition-opacity duration-300"
               style={{ opacity: ready ? undefined : 0 }}
             >
               <div className={`font-note text-[15px] leading-tight ${l.fault ? "text-magt" : "text-ink"}`}>{l.tool}</div>
@@ -178,7 +178,7 @@ export function FabStory() {
           ))}
           <div
             ref={(el) => { labelRefs.current.hint = el; }}
-            className={`pointer-events-none absolute left-0 top-0 whitespace-nowrap font-note text-[15px] text-magt transition-opacity duration-500 ${ready && !picked && (stop === 0 || stop === 2) ? "" : "!opacity-0"}`}
+            className={`pointer-events-none absolute left-0 top-0 whitespace-nowrap rounded-sm bg-paper/85 px-1.5 font-note text-[15px] text-ink transition-opacity duration-500 ${ready && !picked && (stop === 0 || stop === 2) ? "" : "!opacity-0"}`}
           >
             click a tested wafer
           </div>
@@ -241,6 +241,11 @@ export function FabStory() {
             <p className="text-[16px] text-soft">
               Lot 25450 is exposed, etched in chamber ETX-2/B, polished on CMP-3 and probed. The routing system, the tool logs, wafer sort and the maintenance log each record it under a different ID and clock. That is why a yield excursion takes days to trace.
             </p>
+            <ul className="grid gap-1 border-t border-dashed border-rule pt-3 font-mono text-[11px] text-soft sm:hidden">
+              {LABELS.map((l) => (
+                <li key={l.key} className="flex flex-wrap justify-between gap-x-3"><span className={l.fault ? "text-magt" : ""}>{l.tool}</span><span>{l.record}</span></li>
+              ))}
+            </ul>
           </RoughBox>
         </div>
       </section>
@@ -269,7 +274,7 @@ export function FabStory() {
               Kaaran joins the four systems and finds what the Edge-Ring wafers share: etch chamber ETX-2/B, its kit past 400 RF hours after a deferred maintenance. The night shift looked guilty, and is crossed out with the reason.
             </p>
             <dl className="grid grid-cols-3 gap-3 border-t border-dashed border-rule pt-3">
-              {[["Likely cause", "96%"], ["extra bad wafers", "320"], ["at ₹1.5 lakh each", "₹4.80 cr"]].map(([k, val]) => (
+              {[["confidence", "96%"], ["extra bad wafers", "320"], ["at ₹1.5 lakh each", "₹4.80 cr"]].map(([k, val]) => (
                 <div key={k}>
                   <dt className="text-[12px] text-soft">{k}</dt>
                   <dd className="whitespace-nowrap font-hand text-[19px] font-bold tabular-nums sm:text-[22px]">{val}</dd>

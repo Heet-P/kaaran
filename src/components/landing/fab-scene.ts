@@ -29,7 +29,7 @@ const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 // One pose per story section. `shift` moves the picture sideways and `lift`
 // upwards (fractions of the screen) so it sits clear of that section's text.
 const STOPS: Pose[] = [
-  { pos: v(22, 11.5, 19), look: v(0, 0.6, -1.4), shift: 0.2, lift: 0.04 },
+  { pos: v(24.5, 12.5, 21), look: v(1.8, 0.6, -1.2), shift: 0.17, lift: 0.04 },
   { pos: v(-0.4, 10.5, 31), look: v(-0.4, 1.3, -1), shift: 0, lift: 0.16 },
   { pos: v(14.2, 5.2, 9.5), look: v(9.4, 1.0, -0.4), shift: 0.18, lift: 0 },
   { pos: v(5.5, 9.5, 21), look: v(4.4, 1.6, -1), shift: 0.08, lift: 0.14 },
@@ -551,12 +551,16 @@ export class FabScene {
     this.renderer.render(this.scene, this.camera);
 
     // HTML labels pinned to the tools
-    for (const l of this.labels) {
+    // read every width before writing any transform, then keep each label inside the frame
+    const widths = this.labels.map((l) => l.el.offsetWidth);
+    this.labels.forEach((l, i) => {
       const p = this.tmp.set(...l.at).project(this.camera);
       const visible = p.z < 1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1;
-      l.el.style.transform = `translate(${((p.x + 1) / 2) * w}px, ${((1 - p.y) / 2) * h}px) translate(-50%, -100%)`;
+      const half = widths[i] / 2 + 6;
+      const x = Math.min(w - half, Math.max(half, ((p.x + 1) / 2) * w));
+      l.el.style.transform = `translate(${x}px, ${((1 - p.y) / 2) * h}px) translate(-50%, -100%)`;
       l.el.style.opacity = visible ? "" : "0";
-    }
+    });
   }
 
   dispose() {
