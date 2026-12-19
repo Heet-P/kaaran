@@ -4,6 +4,7 @@ import { useEffect, useId, useLayoutEffect, useRef, type CSSProperties, type Ele
 import rough from "roughjs";
 import { annotate } from "rough-notation";
 import { useTheme } from "next-themes";
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 /** Token names drawn by rough.js. Drawn with sentinel colours, then mapped to CSS vars so both themes work. */
@@ -130,5 +131,14 @@ export function RoughBar({ value, max, highlight, label, detail, seed }: { value
       </div>
       <div className="font-mono text-xs tabular-nums text-soft">{detail}</div>
     </div>
+  );
+}
+
+/** A link drawn as a hand-made button. */
+export function SketchLink({ href, children, ...rest }: Omit<RoughBoxProps, "as"> & { href: string; children?: ReactNode }) {
+  return (
+    <RoughBox as={Link} href={href} {...rest}>
+      {children}
+    </RoughBox>
   );
 }

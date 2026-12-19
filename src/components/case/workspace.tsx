@@ -131,14 +131,16 @@ export function Workspace() {
           ))}
         </section>
 
-        <section className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-          {/* left: board + replay */}
-          <div className="grid min-w-0 content-start gap-6">
-            <RoughBox seed="board-frame" fill="sheet" className="h-[600px] overflow-hidden">
-              <div className="pointer-events-none absolute left-4 top-3 z-10 font-note text-[16px] text-soft">evidence board · click a note to inspect it</div>
-              <EvidenceBoard inv={inv} focus={focus} selected={selected} onSelect={(id) => setSelected(id)} />
-            </RoughBox>
+        <section className="mt-6">
+          <RoughBox seed="board-frame" fill="sheet" className="h-[min(620px,72vh)] min-h-[460px] overflow-hidden">
+            <div className="pointer-events-none absolute left-4 top-3 z-10 font-note text-[16px] text-soft">evidence board · magenta threads lead to the cause · click a note to inspect it</div>
+            <EvidenceBoard inv={inv} focus={focus} selected={selected} onSelect={(id) => setSelected(id)} />
+          </RoughBox>
+        </section>
 
+        <section className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+          {/* left: replay */}
+          <div className="grid min-w-0 content-start gap-6">
             <RoughBox seed="replay" fill="sheet" className="p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>

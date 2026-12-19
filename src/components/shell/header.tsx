@@ -43,9 +43,12 @@ export function ThemeToggle() {
 export function Header() {
   const path = usePathname();
   return (
-    <header className="flex items-center justify-between gap-4 px-[max(3vw,16px)] py-3">
+    <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-[max(3vw,16px)] py-3">
       <Logo />
-      <nav className="flex items-center gap-1 sm:gap-4">
+      <div className="sm:order-last">
+        <ThemeToggle />
+      </div>
+      <nav className="-mx-2 flex w-full items-center gap-1 sm:mx-0 sm:ml-auto sm:w-auto sm:gap-4">
         {NAV.map((n) => {
           const on = path.startsWith(n.href);
           return (
@@ -60,7 +63,6 @@ export function Header() {
             </Link>
           );
         })}
-        <ThemeToggle />
       </nav>
     </header>
   );

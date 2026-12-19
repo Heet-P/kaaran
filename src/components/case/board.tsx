@@ -213,7 +213,7 @@ export function EvidenceBoard({ inv, focus, selected, onSelect }: { inv: Investi
         onNodeClick={(_, n) => n.type === "factor" && onSelect(n.id === selected ? null : n.id)}
         onPaneClick={() => onSelect(null)}
       >
-        <Controls showInteractive={false} position="bottom-left" className="[&_button]:!bg-sheet [&_button]:!border-rule [&_button]:!text-ink [&_svg]:!fill-current" />
+        <Controls showInteractive={false} position="bottom-right" orientation="horizontal" className="[&_button]:!bg-sheet [&_button]:!border-rule [&_button]:!text-ink [&_svg]:!fill-current" />
       </ReactFlow>
     </div>
   );

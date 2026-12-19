@@ -41,57 +41,75 @@ function randomConfig(seed: number): ScenarioConfig {
   return { seed, days: 42, start: "2026-11-02", causes, confoundShiftWithF2: r() < 0.5, decoys: true };
 }
 
-export function runEval(n = 40, withDelay = true): EvalReport {
-  const cases: EvalCase[] = [];
+export interface CaseScore {
+  case: EvalCase;
+  causes: number;
+  top1: number;
+  recall: number;
+  clean: number;
+  falseAlarms: number;
+  delays: number[];
+  kinds: { kind: string; ok: boolean }[];
+}
+
+/** Generate one random plant with planted causes and score the engine on it. */
+export function evalScenario(seed: number, withDelay = true): CaseScore {
+  const cfg = randomConfig(seed);
+  const s = generate(cfg);
+  const j = joinSystems(s.exports, cfg.start);
+  const date = (d: number) => dayToISO(cfg.start, d);
+  const c: EvalCase = { seed: cfg.seed, planted: s.truth.map((t) => t.candidate), results: [] };
   let causes = 0, top1 = 0, recall = 0, clean = 0, fa = 0;
   const delays: number[] = [];
-  for (let i = 1; i <= n; i++) {
-    const cfg = randomConfig(1000 + i);
-    const s = generate(cfg);
-    const j = joinSystems(s.exports, cfg.start);
-    const date = (d: number) => dayToISO(cfg.start, d);
-    const c: EvalCase = { seed: cfg.seed, planted: s.truth.map((t) => t.candidate), results: [] };
-    for (const defect of DEFECT_TYPES) {
-      const inv = investigate(j.batches, s.exports.cmms, defect, { dayToISO: date });
-      const truths = s.truth.filter((t) => t.defect === defect);
-      const top = inv.findings[0];
-      if (!truths.length) {
-        clean++;
-        const falseAlarm = !!top && top.verdict === "Likely cause";
-        if (falseAlarm) fa++;
-        c.results.push({ defect, truth: null, found: top?.factor.candidate.id ?? null, verdict: top?.verdict ?? null, correct: !falseAlarm, falseAlarm, delay: null });
-        continue;
-      }
-      for (const t of truths) {
-        causes++;
-        const ids = [t.candidate, ...t.alt];
-        const hit = (f?: (typeof inv.findings)[number]) => !!f && [f.factor, ...f.thread].some((x) => ids.includes(x.candidate.id));
-        // With two causes on one defect, either may legitimately rank first.
-        const firstOk = hit(top) || (truths.length > 1 && hit(inv.findings[1]));
-        const anyOk = inv.findings.some(hit);
-        if (firstOk) top1++;
-        if (anyOk) recall++;
-        let delay: number | null = null;
-        if (withDelay && anyOk) {
-          const ew = earlyWarning(j.batches, s.exports.cmms, defect, ids, 41);
-          if (ew) {
-            delay = Math.max(0, ew.day - t.onsetDay);
-            delays.push(delay);
-          }
-        }
-        c.results.push({ defect, truth: t.candidate, found: top?.factor.candidate.id ?? null, verdict: top?.verdict ?? null, correct: firstOk, falseAlarm: false, delay });
-      }
+  const kinds: CaseScore["kinds"] = [];
+  for (const defect of DEFECT_TYPES) {
+    const inv = investigate(j.batches, s.exports.cmms, defect, { dayToISO: date });
+    const truths = s.truth.filter((t) => t.defect === defect);
+    const top = inv.findings[0];
+    if (!truths.length) {
+      clean++;
+      const falseAlarm = !!top && top.verdict === "Likely cause";
+      if (falseAlarm) fa++;
+      c.results.push({ defect, truth: null, found: top?.factor.candidate.id ?? null, verdict: top?.verdict ?? null, correct: !falseAlarm, falseAlarm, delay: null });
+      continue;
     }
-    cases.push(c);
+    for (const t of truths) {
+      causes++;
+      const ids = [t.candidate, ...t.alt];
+      const hit = (f?: (typeof inv.findings)[number]) => !!f && [f.factor, ...f.thread].some((x) => ids.includes(x.candidate.id));
+      // With two causes on one defect, either may legitimately rank first.
+      const firstOk = hit(top) || (truths.length > 1 && hit(inv.findings[1]));
+      const anyOk = inv.findings.some(hit);
+      if (firstOk) top1++;
+      if (anyOk) recall++;
+      kinds.push({ kind: t.cause.kind, ok: firstOk });
+      let delay: number | null = null;
+      if (withDelay && anyOk) {
+        const ew = earlyWarning(j.batches, s.exports.cmms, defect, ids, 41);
+        if (ew) {
+          delay = Math.max(0, ew.day - t.onsetDay);
+          delays.push(delay);
+        }
+      }
+      c.results.push({ defect, truth: t.candidate, found: top?.factor.candidate.id ?? null, verdict: top?.verdict ?? null, correct: firstOk, falseAlarm: false, delay });
+    }
   }
+  return { case: c, causes, top1, recall, clean, falseAlarms: fa, delays, kinds };
+}
+
+export function runEval(n = 40, withDelay = true, offset = 1000): EvalReport {
+  const scores = Array.from({ length: n }, (_, i) => evalScenario(offset + i + 1, withDelay));
+  const sum = (k: "causes" | "top1" | "recall" | "clean" | "falseAlarms") => scores.reduce((a, s) => a + s[k], 0);
+  const delays = scores.flatMap((s) => s.delays);
+  const causes = sum("causes");
   return {
     scenarios: n,
     causes,
-    top1: causes ? top1 / causes : 0,
-    recall: causes ? recall / causes : 0,
-    cleanChecks: clean,
-    falseAlarms: fa,
+    top1: causes ? sum("top1") / causes : 0,
+    recall: causes ? sum("recall") / causes : 0,
+    cleanChecks: sum("clean"),
+    falseAlarms: sum("falseAlarms"),
     meanDelay: delays.length ? delays.reduce((a, b) => a + b, 0) / delays.length : null,
-    cases,
+    cases: scores.map((s) => s.case),
   };
 }
