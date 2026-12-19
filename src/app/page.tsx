@@ -1,6 +1,6 @@
 import { Header } from "@/components/shell/header";
-import { LineArt } from "@/components/landing/line-art";
-import { RoughBox, Mark, SketchLink } from "@/components/sketch/rough";
+import { FabStory } from "@/components/landing/fab-story";
+import { RoughBox } from "@/components/sketch/rough";
 
 const FEATURES = [
   {
@@ -32,28 +32,7 @@ export default function Home() {
     <>
       <Header />
       <main className="flex-1">
-        <section className="mx-auto grid w-full max-w-[1240px] items-center gap-8 px-[max(3vw,16px)] pb-10 pt-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-          <div className="grid gap-5">
-            <p className="font-note text-[17px] text-magt">for yield engineers in semiconductor fabs</p>
-            <h1 className="text-[clamp(36px,4.4vw,54px)] leading-[1.05]">
-              Every bad wafer has a <Mark type="highlight" color="wash" strokeWidth={1} delay={250}>kaaran</Mark>. Find it in minutes, not weeks.
-            </h1>
-            <p className="max-w-[54ch] text-[17px] text-soft">
-              When a ring of dead dies shows up at wafer sort, the cause is hiding in a different system: a chamber log, a pad lot, a work order. Kaaran reads the wafer maps, joins the systems, traces the pattern back through the line, and names the cause with the evidence attached.
-            </p>
-            <div className="flex flex-wrap items-center gap-3">
-              <SketchLink href="/case" seed="cta" fill="ink" shadow="mag" className="press inline-flex min-h-12 items-center px-6 font-hand text-[17px] font-semibold text-paper">
-                Open the investigation →
-              </SketchLink>
-              <SketchLink href="/benchmark" seed="cta2" className="press inline-flex min-h-12 items-center px-5 font-hand text-[16px]">
-                See it tested on 40 fabs
-              </SketchLink>
-            </div>
-          </div>
-          <div className="min-w-0">
-            <LineArt />
-          </div>
-        </section>
+        <FabStory />
 
         <section className="mx-auto w-full max-w-[1240px] px-[max(3vw,16px)] py-10">
           <h2 className="text-[clamp(28px,3.2vw,38px)]">Three things a yield dashboard doesn&apos;t do</h2>
