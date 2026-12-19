@@ -67,6 +67,10 @@ export function Lab() {
   const [mode, setMode] = useState<"paint" | "erase">("paint");
   const [brush, setBrush] = useState(2);
   const [source, setSource] = useState<string>("a drawn Edge-Ring");
+  const [fetching, setFetching] = useState<WaferClass | null>(null);
+  useEffect(() => {
+    loadWaferBin().catch(() => {});
+  }, []);
   const [error, setError] = useState<string | null>(null);
   const [ms, setMs] = useState<number | null>(null);
   const cv = useRef<HTMLCanvasElement>(null);
@@ -127,7 +131,8 @@ export function Lab() {
   );
 
   async function realWafer(cls: WaferClass) {
-    const bin = await loadWaferBin();
+    setFetching(cls);
+    const bin = await loadWaferBin().finally(() => setFetching(null));
     const options = pool.filter((w) => w.label === cls || (w.label == null && w.cls === cls));
     const w = options[Math.floor(Math.random() * options.length)];
     if (!w) return;
@@ -228,8 +233,8 @@ export function Lab() {
               <div className="mb-1.5 font-note text-[15px] text-soft">or load a real wafer the model never trained on</div>
               <div className="flex flex-wrap gap-2">
                 {CLASSES.map((c) => (
-                  <button key={c} type="button" className="press inline-flex items-center gap-1.5 rounded border border-dashed border-soft/60 px-2.5 py-1.5 font-mono text-[12.5px] hover:border-mag hover:text-magt" onClick={() => realWafer(c)}>
-                    <Shuffle className="size-3" /> {c}
+                  <button key={c} type="button" className="press inline-flex items-center gap-1.5 rounded border border-dashed border-soft/60 px-2.5 py-1.5 font-mono text-[12.5px] hover:border-mag hover:text-magt" onClick={() => realWafer(c)} aria-busy={fetching === c}>
+                    <Shuffle className="size-3" /> {fetching === c ? "loading…" : c}
                   </button>
                 ))}
               </div>
