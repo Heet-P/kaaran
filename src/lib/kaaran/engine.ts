@@ -228,12 +228,13 @@ const DOSE_VAR: Partial<Record<Attr, { name: string; get: (b: BatchRecord) => nu
 
 const pct = (x: number) => `${(x * 100).toFixed(x < 0.01 ? 2 : 1)}%`;
 
-export function investigate(all: BatchRecord[], events: CmmsEvent[], defect: DefectType, opts: { upToDay?: number; dayToISO?: (d: number) => string } = {}): Investigation {
+export function investigate(all: BatchRecord[], events: CmmsEvent[], defect: DefectType, opts: { upToDay?: number; dayToISO?: (d: number) => string; dayLabel?: (d: number) => string } = {}): Investigation {
   const batches = opts.upToDay == null ? all : all.filter((b) => b.day <= opts.upToDay!);
   const U = batches.reduce((s, b) => s + b.units, 0);
   const D = batches.reduce((s, b) => s + b.defects[defect], 0);
   const byKey = new Map(batches.map((b) => [b.key, b]));
   const date = opts.dayToISO ?? ((d: number) => `day ${d}`);
+  const label = opts.dayLabel ?? date;
   let pool = batches;
   const initial = factorStats(pool, defect);
   const alpha = 0.01 / Math.max(1, initial.length);
@@ -314,8 +315,8 @@ export function investigate(all: BatchRecord[], events: CmmsEvent[], defect: Def
         refs: sampleRefs(rep),
       },
     ];
-    if (onset) evidence.push({ kind: "onset", text: `${equip ? equip.candidate.label : rep.candidate.label} ran at ${pct(onset.before)} until ${date(onset.day)}, then ${pct(onset.after)}.`, refs: [] });
-    for (const e of near) evidence.push({ kind: "event", text: `${date(dayOf(e.date))}: ${e.text}`, refs: [{ system: "CMMS", id: e.id }] });
+    if (onset) evidence.push({ kind: "onset", text: `${equip ? equip.candidate.label : rep.candidate.label} ran at ${pct(onset.before)} until ${label(onset.day)}, then ${pct(onset.after)}.`, refs: [] });
+    for (const e of near) evidence.push({ kind: "event", text: `${label(dayOf(e.date))}: ${e.text}`, refs: [{ system: "CMMS", id: e.id }] });
     if (dose) evidence.push({ kind: "dose", text: `More ${dose.variable}, more defects: rank correlation ${dose.rho.toFixed(2)} across ${batches.length} batches.`, refs: [] });
     for (const o of others) evidence.push({ kind: "corroborates", text: `Same batches seen from another system: ${o.candidate.label} (${o.lift.toFixed(1)}×).`, refs: [] });
     for (const x of explainedAway)
