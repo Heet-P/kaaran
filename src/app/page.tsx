@@ -1,5 +1,6 @@
 import { Header } from "@/components/shell/header";
 import { FabStory } from "@/components/landing/fab-story";
+import { LiveLine } from "@/components/landing/live-line";
 import Link from "next/link";
 import { RoughBox } from "@/components/sketch/rough";
 
@@ -97,6 +98,14 @@ export default function Home() {
               </li>
             ))}
           </ol>
+        </section>
+
+        <section id="live" className="mx-auto w-full max-w-[1240px] px-[max(3vw,16px)] py-10">
+          <h2 className="text-[clamp(28px,3.2vw,38px)]">Live from a real factory tool</h2>
+          <p className="mt-2 max-w-[70ch] text-[16px] text-soft">
+            Beyond wafer maps, Kaaran reads the machines&apos; own sensors. Below, real data from an industrial polisher streams in one wafer a second. Before each wafer is measured, Kaaran predicts the result with an honest range, then the real measurement lands.
+          </p>
+          <div className="mt-6"><LiveLine /></div>
         </section>
 
         <section className="mx-auto w-full max-w-[1240px] px-[max(3vw,16px)] py-10">
