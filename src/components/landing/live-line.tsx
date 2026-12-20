@@ -54,10 +54,10 @@ export function LiveLine() {
   }, [all, k, measuredK]);
 
   const done = rows.filter((r) => r.measured);
-  const seen = Math.min(k, measuredK);
+  const seen = all.length ? Math.min(k, measuredK) : 0;
   const stats = useMemo(() => {
     let inside = 0, trusted = 0, err = 0;
-    for (let i = 0; i < seen; i++) {
+    for (let i = 0; i < (all.length ? seen : 0); i++) {
       const r = all[i % all.length];
       if (r.y >= r.p.lo && r.y <= r.p.hi) inside++;
       if (r.p.call === "trust") { trusted++; err += Math.abs(r.y - r.p.mu); }
