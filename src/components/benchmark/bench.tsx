@@ -78,6 +78,7 @@ export function Bench() {
             We hid the causes. <Mark type="highlight" color="wash" strokeWidth={1} delay={300}>Can Kaaran find them?</Mark>
           </h1>
           <p className="mt-3 max-w-[62ch] text-[16.5px] text-soft">
+            <span className="font-semibold text-ink">In short:</span> we build test factories, secretly break a machine in each, and check whether Kaaran names it. Press the test button and score it yourself.{" "}
             Each test fab is six weeks of production: 252 lots, 6,300 real WM-811K wafer maps, joined across MES, FDC, wafer sort and the maintenance log. We plant zero, one or two tool faults on random days, sometimes put the night shift on the faulty tool to make people look guilty, and scatter harmless work orders as decoys. Kaaran only sees the classifier&apos;s calls on the wafers, never the answer key.
           </p>
         </div>

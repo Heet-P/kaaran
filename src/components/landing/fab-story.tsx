@@ -294,21 +294,21 @@ export function FabStory() {
 function Hero() {
   return (
     <div className="grid gap-5">
-      <h1 className="text-[clamp(38px,4.6vw,58px)] leading-[1.04]">
-        Every bad wafer has a <Mark type="highlight" color="wash" strokeWidth={1} delay={250}>kaaran</Mark>. Find it in minutes, not weeks.
+      <h1 className="text-[clamp(34px,3.7vw,48px)] leading-[1.06]">
+        When chips fail the final test, Kaaran tells you <Mark type="highlight" color="wash" strokeWidth={1} delay={250}>which machine</Mark> did it.
       </h1>
-      <p className="max-w-[46ch] text-[17px] text-soft">
-        When a ring of dead dies shows up at wafer sort, the cause is hiding in a different system: a chamber log, a pad lot, a work order. Kaaran reads the wafer maps, joins the systems, and names the cause with the evidence attached.
+      <p className="max-w-[48ch] text-[17px] text-soft">
+        A chip factory runs each silicon wafer through hundreds of machines. When a batch comes out broken, the clue sits in four separate systems that don&apos;t talk to each other, and engineers spend days digging while the bad machine keeps ruining wafers. Kaaran reads the test images with AI, connects the systems, and names the guilty machine with the proof, in seconds.
       </p>
       <div className="flex flex-wrap items-center gap-3">
         <SketchLink href="/case" seed="cta" fill="ink" shadow="mag" className="press inline-flex min-h-12 items-center px-6 font-hand text-[17px] font-semibold text-paper">
-          Open the investigation →
+          Watch it find the cause →
         </SketchLink>
-        <SketchLink href="/lab" seed="cta2" className="press inline-flex min-h-12 items-center px-5 font-hand text-[16px]">
-          Draw a defect
+        <SketchLink href="#plain" seed="cta2" className="press inline-flex min-h-12 items-center px-5 font-hand text-[16px]">
+          What is this, in 30 seconds
         </SketchLink>
       </div>
-      <p className="font-note text-[15px] text-soft">scroll to follow one lot through the fab ↓</p>
+      <p className="font-note text-[15px] text-soft">or scroll to follow one batch through the factory ↓</p>
     </div>
   );
 }

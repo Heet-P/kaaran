@@ -89,6 +89,9 @@ export function Workspace() {
               </Mark>
               ?
             </h1>
+            <p className="mt-2 max-w-[70ch] text-[15.5px] text-soft">
+              <span className="font-semibold text-ink">What you&apos;re looking at:</span> six weeks of a chip factory, with real wafer test images. Pick a defect pattern on the right. Kaaran follows the magenta threads to the machine that caused it and crosses out the suspects that only looked guilty. Click a lot or any cited record to see the raw rows behind it.
+            </p>
           </div>
           <div className="flex flex-wrap gap-2" role="tablist" aria-label="Wafer pattern">
             {DEFECT_TYPES.map((d) => {
