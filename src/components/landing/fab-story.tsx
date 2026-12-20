@@ -294,7 +294,7 @@ export function FabStory() {
 function Hero() {
   return (
     <div className="grid gap-5">
-      <h1 className="text-[clamp(34px,3.7vw,48px)] leading-[1.06]">
+      <h1 className="max-w-[15ch] text-[clamp(34px,3.7vw,48px)] leading-[1.06]">
         When chips fail the final test, Kaaran tells you <Mark type="highlight" color="wash" strokeWidth={1} delay={250}>which machine</Mark> did it.
       </h1>
       <p className="max-w-[48ch] text-[17px] text-soft">
