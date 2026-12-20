@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useMemo } from "react";
+import { memo, useEffect, useMemo, useState } from "react";
 import { ReactFlow, Handle, Position, Controls, type Node, type Edge, type NodeProps, type EdgeProps } from "@xyflow/react";
 import "@xyflow/react/dist/base.css";
 import rough from "roughjs";
@@ -129,6 +129,9 @@ const nodeTypes = { factor: FactorNode, case: CaseNode, stage: StageNode };
 const edgeTypes = { thread: ThreadEdge };
 
 export function EvidenceBoard({ inv, focus, selected, onSelect }: { inv: Investigation; focus: string[]; selected: string | null; onSelect: (id: string | null) => void }) {
+  // on touch screens a drag should scroll the page, not pan the board
+  const [coarse, setCoarse] = useState(false);
+  useEffect(() => setCoarse(matchMedia("(pointer: coarse)").matches), []);
   const { nodes, edges } = useMemo(() => {
     const status = statusMap(inv);
     const events = demo.scenario.exports.cmms;
@@ -207,6 +210,13 @@ export function EvidenceBoard({ inv, focus, selected, onSelect }: { inv: Investi
         fitViewOptions={{ padding: 0.12 }}
         minZoom={0.3}
         maxZoom={1.6}
+        // the wheel and touch-swipes scroll the page; zoom with the + / − buttons or a pinch
+        zoomOnScroll={false}
+        panOnScroll={false}
+        preventScrolling={false}
+        zoomOnDoubleClick={false}
+        panOnDrag={!coarse}
+        nodesDraggable={!coarse}
         nodesConnectable={false}
         proOptions={{ hideAttribution: true }}
         onNodeClick={(_, n) => n.type === "factor" && onSelect(n.id === selected ? null : n.id)}
